@@ -140,7 +140,7 @@ export class MovieList extends React.Component<Props, State> {
   }
 
   async addRatings(movie: Movie) {
-    const googleSearchResult = await this.fetchHtml(`/search?q=${encodeURIComponent(movie.name)}`);
+    const googleSearchResult = await this.fetchHtml(`/search?q=${encodeURIComponent(`${movie.name} Movie ${movie.year || ''}`)}`);
     const ratingContainers = Array.from(googleSearchResult.querySelectorAll(".NY3LVe"));
     
     const imdbRatingContainer = ratingContainers.filter(c => c.querySelector(".wDgjf")!.textContent === "IMDb")[0];
@@ -196,7 +196,7 @@ export class MovieList extends React.Component<Props, State> {
                       </td>
                       <td>
                         <a
-                          href={`https://www.youtube.com/results?search_query=${encodeURIComponent(`${movie.name} ${movie.year || ''}`)}+Movie+Trailer`}
+                          href={`https://www.youtube.com/results?search_query=${encodeURIComponent(`${movie.name} ${movie.year || ''} Movie Trailer`)}`}
                           target="_blank"
                           rel="noopener noreferrer"
                         >
