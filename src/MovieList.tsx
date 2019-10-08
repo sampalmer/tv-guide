@@ -171,49 +171,46 @@ export class MovieList extends React.Component<Props, State> {
         {this.state.isLoading ? (
           <>Loading movies...</>
         ) : (
-            <>
-              <h1>Movie List for {this.props.region}</h1>
-              <table>
-                <thead>
-                  <tr>
-                    <th>Start</th>
-                    <th>Movie</th>
-                    <th>Year</th>
-                    <th>IMDB</th>
-                    <th>Google</th>
-                    <th>Channel</th>
+            <table>
+              <thead>
+                <tr>
+                  <th>Start</th>
+                  <th>Movie</th>
+                  <th>Year</th>
+                  <th>IMDB</th>
+                  <th>Google</th>
+                  <th>Channel</th>
+                </tr>
+              </thead>
+              <tbody>
+                {this.state.movies.map(movie =>
+                  <tr key={movie.channelId + movie.start + movie.name}>
+                    <td>
+                      {movie.start.format("hh:mm A")}
+                      <br/>
+                      {movie.duration.format("h[h] m[m]")}
+                      <br/>
+                      {movie.contentRating}
+                    </td>
+                    <td>
+                      <a
+                        href={`https://www.youtube.com/results?search_query=${encodeURIComponent(`${movie.name} ${movie.year || ''} Movie Trailer`)}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        {movie.name}
+                      </a>
+                      <br/>
+                      {movie.summary}
+                    </td>
+                    <td>{movie.year}</td>
+                    <td>{movie.imdbRating}</td>
+                    <td>{movie.googleRating}</td>
+                    <td>{movie.channelName}</td>
                   </tr>
-                </thead>
-                <tbody>
-                  {this.state.movies.map(movie =>
-                    <tr key={movie.channelId + movie.start + movie.name}>
-                      <td>
-                        {movie.start.format("hh:mm A")}
-                        <br/>
-                        {movie.duration.format("h[h] m[m]")}
-                        <br/>
-                        {movie.contentRating}
-                      </td>
-                      <td>
-                        <a
-                          href={`https://www.youtube.com/results?search_query=${encodeURIComponent(`${movie.name} ${movie.year || ''} Movie Trailer`)}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          {movie.name}
-                        </a>
-                        <br/>
-                        {movie.summary}
-                      </td>
-                      <td>{movie.year}</td>
-                      <td>{movie.imdbRating}</td>
-                      <td>{movie.googleRating}</td>
-                      <td>{movie.channelName}</td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-            </>
+                )}
+              </tbody>
+            </table>
           )}
       </div>
     );
