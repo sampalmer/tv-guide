@@ -6,7 +6,7 @@ export function TitledMovieList(props: { region: string }) {
     return (
         <>
             <Typography variant="h4" component="h1" gutterBottom>
-                Movie List for {props.region}
+                Today's movies for {props.region}
             </Typography>
             <MovieList region={props.region} />
         </>
