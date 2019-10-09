@@ -5,8 +5,8 @@ export class MovieRepository {
 
     constructor(private readonly region: string, private readonly abortController: AbortController){}
 
-    public newFunction = async () => {
-        const movies = await this.fetchMovies();
+    public fetchTodaysMovies = async () => {
+        const movies = await this.fetchBaseMovies();
     
         const lookupRatings = movies.map(movie => Promise.all([
             this.addDetails(movie),
@@ -29,7 +29,8 @@ export class MovieRepository {
         return responseDocument;
     }
     
-    private fetchMovies = async () => {
+    /** Gets the list of movies and their basic details */
+    private fetchBaseMovies = async () => {
         const basePageUrl = `https://www.ourguide.com.au/searcher.php?region=${encodeURIComponent(this.region)}&type=movie`;
         const ourguideListing = await this.fetchHtml(basePageUrl);
         const movieRows = Array.from(ourguideListing.querySelectorAll("#searchResults tbody tr"));

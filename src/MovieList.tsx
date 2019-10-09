@@ -26,7 +26,7 @@ export class MovieList extends React.Component<Props, State> {
   }
 
   async componentDidMount() {
-    const movies = await new MovieRepository(this.props.region, this.abortController).newFunction();
+    const movies = await new MovieRepository(this.props.region, this.abortController).fetchTodaysMovies();
 
     this.setState({
       isLoading: false,
