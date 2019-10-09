@@ -1,8 +1,17 @@
 import React from "react";
 import { Movie } from "./Movie";
 import { MovieRepository } from "./MovieRepository";
+import { Theme, withStyles } from "@material-ui/core/styles";
+import List from "@material-ui/core/List";
+import ListItem from "@material-ui/core/ListItem";
+import ListItemText from "@material-ui/core/ListItemText";
+import Typography from "@material-ui/core/Typography";
+import Divider from "@material-ui/core/Divider";
+import { WithStyles } from "@material-ui/styles/withStyles";
+import ListItemAvatar from "@material-ui/core/ListItemAvatar";
+import { ListItemSecondaryAction } from "@material-ui/core";
 
-type Props = {
+interface Props extends WithStyles<typeof styles> {
   region: string;
 };
 
@@ -11,8 +20,18 @@ type State = {
   movies: Movie[];
 };
 
-export class MovieList extends React.Component<Props, State> {
-  private abortController: AbortController;
+const styles = (theme: Theme) => ({
+  root: {
+    width: '100%',
+    backgroundColor: theme.palette.background.paper,
+  },
+  inline: {
+    display: 'inline',
+  },
+});
+
+class MovieList extends React.Component<Props, State> {
+  private readonly abortController: AbortController;
 
   constructor(props: Props) {
     super(props);
@@ -47,53 +66,76 @@ export class MovieList extends React.Component<Props, State> {
   }
 
   render() {
+    const classes = this.props.classes;
+
     return (
       <div className="movie-list">
         {this.state.isLoading ? (
           <>Loading movies...</>
         ) : (
-            <table>
-              <thead>
-                <tr>
-                  <th>Start</th>
-                  <th>Movie</th>
-                  <th>Year</th>
-                  <th>IMDB</th>
-                  <th>Google</th>
-                  <th>Channel</th>
-                </tr>
-              </thead>
-              <tbody>
-                {this.state.movies.map(movie =>
-                  <tr key={movie.channelId + movie.start + movie.name}>
-                    <td>
+            <List className={classes.root}>
+              {this.state.movies.map((movie, index) => (
+                <>
+                  <ListItem
+                    key={movie.channelId + movie.start + movie.name}
+                    alignItems="flex-start"
+                    button
+                    component="a"
+                    rel="noopener noreferrer"
+                    target="_blank"
+                    href={`https://www.youtube.com/results?search_query=${encodeURIComponent(`${movie.name} ${movie.year || ''} Movie Trailer`)}`}
+                    >
+                    <ListItemAvatar>
                       {movie.start.format("hh:mm A")}
-                      <br/>
-                      {movie.duration.format("h[h] m[m]")}
-                      <br/>
-                      {movie.contentRating}
-                    </td>
-                    <td>
-                      <a
-                        href={`https://www.youtube.com/results?search_query=${encodeURIComponent(`${movie.name} ${movie.year || ''} Movie Trailer`)}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        {movie.name}
-                      </a>
-                      <br/>
-                      {movie.summary}
-                    </td>
-                    <td>{movie.year}</td>
-                    <td>{movie.imdbRating}</td>
-                    <td>{movie.googleRating}</td>
-                    <td>{movie.channelName}</td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
+                    </ListItemAvatar>
+                    <ListItemText
+                      primary={formatMoviePrimary(movie)}
+                      secondary={
+                        <React.Fragment>
+                          <Typography
+                            component="span"
+                            variant="body2"
+                            className={classes.inline}
+                            color="textPrimary"
+                          >
+                            {movie.summary}
+                          </Typography>
+                          {` (${movie.channelName})`}
+                        </React.Fragment>
+                      }
+                    />
+                    <ListItemSecondaryAction>
+                      {`IMDb: ${movie.imdbRating}`}
+                      <br />
+                      {`Google: ${movie.googleRating}`}
+                    </ListItemSecondaryAction>
+                  </ListItem>
+                  {index < this.state.movies.length - 1 && (<Divider variant="inset" component="li" />)}
+                </>
+              ))}
+            </List>
+
           )}
       </div>
     );
   }
+}
+
+export default withStyles(styles)(MovieList);
+
+function formatMoviePrimary(movie: Movie) {
+  let result = movie.name;
+
+  const tags = [
+    movie.year,
+    movie.contentRating,
+    movie.duration.format("h[h] m[m]"),    
+  ];
+
+  result += tags
+    .filter(tag => tag)
+    .map(tag => ` (${tag})`)
+    .join(' ');
+
+  return result;
 }
