@@ -26,7 +26,15 @@ export class MovieList extends React.Component<Props, State> {
   }
 
   async componentDidMount() {
-    const movies = await new MovieRepository(this.props.region, this.abortController).fetchTodaysMovies();
+    let movies: Movie[];
+    try {
+      movies = await new MovieRepository(this.props.region, this.abortController).fetchTodaysMovies();
+    } catch (e) {
+      if (e instanceof DOMException && e.name === "AbortError")
+        return; // The op was aborted, which means we're unmounting, so we can safely ignore
+      else
+        throw e;
+    }
 
     this.setState({
       isLoading: false,
