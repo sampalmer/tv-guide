@@ -8,10 +8,12 @@ export class MovieRepository {
     public fetchTodaysMovies = async () => {
         const movies = await this.fetchBaseMovies();
     
-        const lookupRatings = movies.map(movie => Promise.all([
-            this.addDetails(movie),
-            this.addRatings(movie),
-        ]));
+        const lookupRatings = movies.map(async movie => {
+            await this.addDetails(movie);
+
+            // We need to grab the ratings after the details since the details provide the movie's release year
+            await this.addRatings(movie);
+        });
     
         await Promise.all(lookupRatings);
     
@@ -104,29 +106,59 @@ export class MovieRepository {
     }
     
     private addRatings = async (movie: Movie) => {
-        const googleSearchQuery = `${movie.name} Movie ${movie.year || ''}`;
-        const googleSearchUrl = `/search?q=${encodeURIComponent(googleSearchQuery)}`;
-        const googleSearchResult = await this.fetchHtml(googleSearchUrl);
-        const ratingContainers = Array.from(googleSearchResult.querySelectorAll(".NY3LVe"));
-    
-        const imdbRatingContainer = ratingContainers.filter(c => c.querySelector(".wDgjf")!.textContent === "IMDb")[0];
-        if (imdbRatingContainer) {
-            const possibleRating = imdbRatingContainer.querySelector(".IZACzd")!.textContent;
-            
-            if (possibleRating)
-                movie.imdbRating = possibleRating;
+        const baseSearchQuery = `${movie.name} Movie`;
+        
+        let searchQueries: string[];
+        if (movie.year) {
+            // Sometimes a movie is released in different years depending on the country.
+            // So the year that Google uses might be off by one compared to OurGuide.
+            // For example, the movie Agora (2009)
+            searchQueries = [
+                `${baseSearchQuery} ${movie.year}`,
+                `${baseSearchQuery} ${movie.year - 1}`,
+                `${baseSearchQuery} ${movie.year + 1}`,
+            ]
+        } else {
+            searchQueries = [baseSearchQuery];
         }
-    
-        const googleRatingElement = googleSearchResult.querySelector(".srBp4.Vrkhme");
-        if (googleRatingElement) {
-            const childNodes = Array.from(googleRatingElement!.childNodes);
-            const possibleRating = childNodes.filter(node => node.nodeType === Node.TEXT_NODE)[0].textContent;
 
-            if (possibleRating) {
-                const matches = /\d+%/.exec(possibleRating);
-                movie.googleRating = matches![0]!;
+        let knowledgePanel: Element | null = null;
+        for (const searchQuery of searchQueries) {
+            const googleSearchResult = await this.googleSearch(searchQuery);
+            const possibleKnowledgePanel = googleSearchResult.querySelector(".knowledge-panel");
+            if (possibleKnowledgePanel) {
+                knowledgePanel = possibleKnowledgePanel;
+                break;
+            }
+        }
+        
+        if (knowledgePanel) {
+            const ratingContainers = Array.from(knowledgePanel.querySelectorAll(".NY3LVe"));
+
+            const imdbRatingContainer = ratingContainers.filter(c => c.querySelector(".wDgjf")!.textContent === "IMDb")[0];
+            if (imdbRatingContainer) {
+                const possibleRating = imdbRatingContainer.querySelector(".IZACzd")!.textContent;
+                
+                if (possibleRating)
+                    movie.imdbRating = possibleRating;
+            }
+        
+            const googleRatingElement = knowledgePanel.querySelector(".srBp4.Vrkhme");
+            if (googleRatingElement) {
+                const childNodes = Array.from(googleRatingElement!.childNodes);
+                const possibleRating = childNodes.filter(node => node.nodeType === Node.TEXT_NODE)[0].textContent;
+
+                if (possibleRating) {
+                    const matches = /\d+%/.exec(possibleRating);
+                    movie.googleRating = matches![0]!;
+                }
             }
         }
     }
 
+    private async googleSearch(googleSearchQuery: string) {
+        const googleSearchUrl = `/search?q=${encodeURIComponent(googleSearchQuery)}`;
+        const googleSearchResult = await this.fetchHtml(googleSearchUrl);
+        return googleSearchResult;
+    }
 }
