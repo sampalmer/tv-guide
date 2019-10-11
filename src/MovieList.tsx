@@ -106,9 +106,9 @@ class MovieList extends React.Component<Props, State> {
                       }
                     />
                     <ListItemSecondaryAction>
-                      {`IMDb: ${movie.imdbRating}`}
+                      {movie.imdbRating && `IMDb: ${movie.imdbRating}`}
                       <br />
-                      {`Google: ${movie.googleRating}`}
+                      {movie.googleRating && `Google: ${movie.googleRating}`}
                     </ListItemSecondaryAction>
                   </ListItem>
                   {index < this.state.movies.length - 1 && (<Divider variant="inset" component="li" />)}
