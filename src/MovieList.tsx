@@ -75,9 +75,8 @@ class MovieList extends React.Component<Props, State> {
         ) : (
             <List className={classes.root}>
               {this.state.movies.map((movie, index) => (
-                <>
+                <React.Fragment key={movie.channelId + movie.start + movie.name}>
                   <ListItem
-                    key={movie.channelId + movie.start + movie.name}
                     alignItems="flex-start"
                     button
                     component="a"
@@ -86,7 +85,9 @@ class MovieList extends React.Component<Props, State> {
                     href={`https://www.youtube.com/results?search_query=${encodeURIComponent(`${movie.name} ${movie.year || ''} Movie Trailer`)}`}
                     >
                     <ListItemAvatar>
-                      {movie.start.format("hh:mm A")}
+                      <>
+                        {movie.start.format("hh:mm A")}
+                      </>
                     </ListItemAvatar>
                     <ListItemText
                       primary={formatMoviePrimary(movie)}
@@ -111,7 +112,7 @@ class MovieList extends React.Component<Props, State> {
                     </ListItemSecondaryAction>
                   </ListItem>
                   {index < this.state.movies.length - 1 && (<Divider variant="inset" component="li" />)}
-                </>
+                </React.Fragment>
               ))}
             </List>
 
