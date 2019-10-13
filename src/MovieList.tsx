@@ -2,15 +2,13 @@ import React from "react";
 import { Movie } from "./Movie";
 import { MovieRepository } from "./MovieRepository";
 import { Theme, withStyles } from "@material-ui/core/styles";
-import List from "@material-ui/core/List";
-import ListItem from "@material-ui/core/ListItem";
-import ListItemText from "@material-ui/core/ListItemText";
-import Typography from "@material-ui/core/Typography";
-import Divider from "@material-ui/core/Divider";
 import { WithStyles } from "@material-ui/styles/withStyles";
-import ListItemAvatar from "@material-ui/core/ListItemAvatar";
-import { ListItemSecondaryAction } from "@material-ui/core";
 import LinearProgress from '@material-ui/core/LinearProgress';
+import MUIDataTable, { MUIDataTableColumnOptions } from "mui-datatables";
+import { Moment } from "moment";
+import Typography from "@material-ui/core/Typography";
+import TextField from "@material-ui/core/TextField";
+import InputAdornment from "@material-ui/core/InputAdornment";
 
 interface Props extends WithStyles<typeof styles> {
   region: string;
@@ -83,49 +81,130 @@ class MovieList extends React.Component<Props, State> {
         {!this.state.movies || this.state.moviesLoaded < this.state.movies.length ? (
           <LinearProgress variant={this.state.movies ? "determinate" : "indeterminate"} value={this.state.movies ? this.state.moviesLoaded / this.state.movies.length * 100 : undefined} />
         ) : (
-            <List className={classes.root}>
-              {this.state.movies.map((movie, index) => (
-                <React.Fragment key={movie.channelId + movie.start + movie.name}>
-                  <ListItem
-                    alignItems="flex-start"
-                    button
-                    component="a"
+          <MUIDataTable
+            title="Movies"
+            data={this.state.movies.map(movie => ({
+              ...movie,
+
+              // MUI-Datatables doesn't allow access to the original object while rendering cell data, so we need to do complex mapping up-front
+              description: <>
+                <a
                     rel="noopener noreferrer"
                     target="_blank"
                     href={`https://www.youtube.com/results?search_query=${encodeURIComponent(`${movie.name} ${movie.year || ''} Movie Trailer`)}`}
-                    >
-                    <ListItemAvatar>
-                      <>
-                        {movie.start.format("hh:mm A")}
-                      </>
-                    </ListItemAvatar>
-                    <ListItemText
-                      primary={formatMoviePrimary(movie)}
-                      secondary={
-                        <React.Fragment>
-                          <Typography
-                            component="span"
-                            variant="body2"
-                            className={classes.inline}
-                            color="textPrimary"
-                          >
-                            {movie.summary}
-                          </Typography>
-                          {` (${movie.channelName})`}
-                        </React.Fragment>
-                      }
-                    />
-                    <ListItemSecondaryAction>
-                      {movie.imdbRating && `IMDb: ${movie.imdbRating}`}
-                      <br />
-                      {movie.googleRating && `Google: ${movie.googleRating}`}
-                    </ListItemSecondaryAction>
-                  </ListItem>
-                  {index < this.state.movies!.length - 1 && (<Divider variant="inset" component="li" />)}
-                </React.Fragment>
-              ))}
-            </List>
+                >{formatMovieLine1(movie)}</a>
+                <br/>
+                <Typography
+                  component="span"
+                  variant="body2"
+                  className={classes.inline}
+                  color="textPrimary"
+                >
+                  {movie.summary}
+                </Typography>
+                {` (${movie.channelName})`}
+              </>,
+              ratings: <Typography noWrap={true}>
+                {movie.imdbRating && `IMDb: ${movie.imdbRating}/10`}
+                <br />
+                {movie.googleRating && `Google: ${movie.googleRating}%`}
 
+              </Typography>
+            }))}
+            columns={[
+              {
+                name: "start",
+                label: "Start",
+                options: {
+                  customBodyRender: (value: Moment) => <Typography noWrap={true}>{value.format("hh:mm A")}</Typography>,
+                }
+              },
+              {
+                name: "description",
+                label: "Description",
+                options: {
+                  filter: false
+                }
+              },
+              {
+                name: "ratings",
+                label: "Ratings",
+                options: {
+                  filter: false
+                }
+              },
+              {
+                name: "imdbRating",
+                label: "IMDb",
+                options: {
+                  display: "false",
+                  filterType: "custom",
+                  customFilterListRender: (value: string[]) => value[0] ? `IMDb: ${value[0]}+` : false,
+                  filterOptions: {
+                    display: (filterList, onChange, index, column) =>
+                      <TextField
+                        fullWidth
+                        label="IMDb Rating"
+                        inputProps={{
+                          min: 0,
+                          max: 10,
+                          step: .5,
+                        }}
+                        value={filterList[index].toString() || ''}
+                        onChange={event => {
+                          (filterList[index] as any)[0] = event.target.value;
+                          onChange(filterList[index], index, column);
+                        }}
+                        type="number"
+                        InputProps={{
+                          endAdornment: <InputAdornment position="end">/10</InputAdornment>
+                        }}
+                      />,
+                    logic: (prop, filterValues) => (prop as unknown as number) < parseFloat(filterValues[0])
+                  }
+                } as MUIDataTableColumnOptions
+              },
+              {
+                name: "googleRating",
+                label: "Google",
+                options: {
+                  display: "false",
+                  filterType: "custom",
+                  customFilterListRender: (value: string[]) => value[0] ? `Google: ${value[0]}%+` : false,
+                  filterOptions: {
+                    display: (filterList, onChange, index, column) =>
+                      <TextField
+                        fullWidth
+                        label="Google Rating"
+                        inputProps={{
+                          min: 0,
+                          max: 100,
+                          step: 5,
+                        }}
+                        value={filterList[index].toString() || ''}
+                        onChange={event => {
+                          (filterList[index] as any)[0] = event.target.value;
+                          onChange(filterList[index], index, column);
+                        }}
+                        type="number"
+                        InputProps={{
+                          endAdornment: <InputAdornment position="end">%</InputAdornment>
+                        }}
+                      />,
+                    logic: (prop, filterValues) => (prop as unknown as number) < parseInt(filterValues[0], 10)
+                  }
+                } as MUIDataTableColumnOptions
+              },
+            ]}
+            options={{
+              pagination: false,
+              selectableRows: "none",
+              print: false,
+              download: false,
+              sort: false,
+              search: false,
+            }}
+          />
           )}
       </div>
     );
@@ -134,7 +213,7 @@ class MovieList extends React.Component<Props, State> {
 
 export default withStyles(styles)(MovieList);
 
-function formatMoviePrimary(movie: Movie) {
+function formatMovieLine1(movie: Movie) {
   let result = movie.name;
 
   const tags = [

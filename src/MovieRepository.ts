@@ -147,8 +147,15 @@ export class MovieRepository {
             if (imdbRatingContainer) {
                 const possibleRating = imdbRatingContainer.querySelector(".IZACzd")!.textContent;
                 
-                if (possibleRating)
-                    movie.imdbRating = possibleRating;
+                if (possibleRating) {
+                    const matches = /(\d(?:\.\d)?)\/10/.exec(possibleRating);
+                    if (matches) {
+                        const ratingText = matches[1];
+                        const rating = parseFloat(ratingText);
+                        if (!isNaN(rating))
+                            movie.imdbRating = rating;
+                    }
+                }
             }
         
             const googleRatingElement = knowledgePanel.querySelector(".srBp4.Vrkhme");
@@ -157,15 +164,20 @@ export class MovieRepository {
                 const possibleRating = childNodes.filter(node => node.nodeType === Node.TEXT_NODE)[0].textContent;
 
                 if (possibleRating) {
-                    const matches = /\d+%/.exec(possibleRating);
-                    movie.googleRating = matches![0]!;
+                    const matches = /(\d+)%/.exec(possibleRating);
+                    if (matches) {
+                        const ratingText = matches[1];
+                        const rating = parseInt(ratingText, 10);
+                        if (!isNaN(rating))
+                            movie.googleRating = rating;
+                    }
                 }
             }
 
             let missingRatingProviders = [];
-            if (!movie.imdbRating)
+            if (movie.imdbRating === undefined)
                 missingRatingProviders.push("IMDb");
-            if (!movie.googleRating)
+            if (movie.googleRating === undefined)
                 missingRatingProviders.push("Google");
             
             if (missingRatingProviders.length > 0) {

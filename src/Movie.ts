@@ -10,6 +10,10 @@ export type Movie = {
   summary: string;
   duration: Duration;
   contentRating: string;
-  imdbRating?: string;
-  googleRating?: string;
+
+  /** Rating out of 10 */
+  imdbRating?: number;
+
+  /** Rating as a percentage (eg out of 100) */
+  googleRating?: number;
 };
