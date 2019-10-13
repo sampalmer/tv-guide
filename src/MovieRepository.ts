@@ -182,7 +182,7 @@ export class MovieRepository {
         }
     }
 
-    private async googleSearch(googleSearchQuery: string) {
+    private googleSearch = async (googleSearchQuery: string) => {
         const googleSearchUrl = `/search?q=${encodeURIComponent(googleSearchQuery)}`;
         const googleSearchResult = await this.fetchHtml(googleSearchUrl);
         return googleSearchResult;
