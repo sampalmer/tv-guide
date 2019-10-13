@@ -126,9 +126,18 @@ export class MovieRepository {
         for (const searchQuery of searchQueries) {
             const googleSearchResult = await this.googleSearch(searchQuery);
             const possibleKnowledgePanel = googleSearchResult.querySelector(".knowledge-panel");
+
             if (possibleKnowledgePanel) {
                 knowledgePanel = possibleKnowledgePanel;
                 break;
+            } else {
+                console.warn(`Couldn't find Google knowledge panel for query "${searchQuery}"`, {
+                    movie,
+                    search: {
+                        query: searchQuery,
+                        result: googleSearchResult.body.outerHTML
+                    }
+                });
             }
         }
         
@@ -152,6 +161,21 @@ export class MovieRepository {
                     const matches = /\d+%/.exec(possibleRating);
                     movie.googleRating = matches![0]!;
                 }
+            }
+
+            let missingRatingProviders = [];
+            if (!movie.imdbRating)
+                missingRatingProviders.push("IMDb");
+            if (!movie.googleRating)
+                missingRatingProviders.push("Google");
+            
+            if (missingRatingProviders.length > 0) {
+                console.warn(`Couldn't find ${missingRatingProviders.join(" and ")} user rating${missingRatingProviders.length === 1 ? "" : "s"} for movie ${movie.name}`, {
+                    movie,
+                    search: {
+                        result: knowledgePanel.ownerDocument!.body.outerHTML
+                    }
+                });
             }
         }
     }
