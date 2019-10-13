@@ -125,7 +125,9 @@ export class MovieRepository {
         let knowledgePanel: Element | null = null;
         for (const searchQuery of searchQueries) {
             const googleSearchResult = await this.googleSearch(searchQuery);
-            const possibleKnowledgePanel = googleSearchResult.querySelector(".knowledge-panel");
+
+            // The knowledge panel sometimes comes across in different formats
+            const possibleKnowledgePanel = googleSearchResult.querySelector(".knowledge-panel, .kp-wholepage");
 
             if (possibleKnowledgePanel) {
                 knowledgePanel = possibleKnowledgePanel;
