@@ -158,7 +158,7 @@ export class MovieRepository {
                 }
             }
         
-            const googleRatingElement = knowledgePanel.querySelector(".srBp4.Vrkhme");
+            const googleRatingElement = knowledgePanel.querySelector(".Vrkhme");
             if (googleRatingElement) {
                 const childNodes = Array.from(googleRatingElement!.childNodes);
                 const possibleRating = childNodes.filter(node => node.nodeType === Node.TEXT_NODE)[0].textContent;
@@ -173,6 +173,8 @@ export class MovieRepository {
                     }
                 }
             }
+
+            // TODO: If the Google rating element was missing, then retry the search. Occasionally, Google doesn't show the rating and instead just asks the user to rate the movie.
 
             let missingRatingProviders = [];
             if (movie.imdbRating === undefined)
