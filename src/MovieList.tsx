@@ -137,7 +137,7 @@ class MovieList extends React.Component<Props, State> {
                 name: "imdbRating",
                 label: "IMDb",
                 options: {
-                  display: "false",
+                  display: "excluded",
                   filterType: "custom",
                   customFilterListRender: (value: string[]) => value[0] ? `IMDb: ${value[0]}+` : false,
                   filterOptions: {
@@ -168,7 +168,7 @@ class MovieList extends React.Component<Props, State> {
                 name: "googleRating",
                 label: "Google",
                 options: {
-                  display: "false",
+                  display: "excluded",
                   filterType: "custom",
                   customFilterListRender: (value: string[]) => value[0] ? `Google: ${value[0]}%+` : false,
                   filterOptions: {
