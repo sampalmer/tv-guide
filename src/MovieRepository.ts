@@ -5,19 +5,16 @@ export class MovieRepository {
 
     constructor(private readonly region: string, private readonly abortController: AbortController){}
 
-    public fetchTodaysMovies = async () => {
+    public fetchTodaysBaseMovies = async () => {
         const movies = await this.fetchBaseMovies();
-    
-        const lookupRatings = movies.map(async movie => {
-            await this.addDetails(movie);
-
-            // We need to grab the ratings after the details since the details provide the movie's release year
-            await this.addRatings(movie);
-        });
-    
-        await Promise.all(lookupRatings);
-    
         return movies;
+    }
+    
+    public fetchAllDetails = async (movie: Movie) => {
+        await this.addDetails(movie);
+
+        // We need to grab the ratings after the details since the details provide the movie's release year
+        await this.addRatings(movie);
     }
     
     private fetchHtml = async (url: string) => {
@@ -80,7 +77,7 @@ export class MovieRepository {
         const todaysMovies = allMovies.filter(movie => movie.start.isSameOrAfter(now) && movie.start.isBefore(tomorrow));
         return todaysMovies;
     }
-    
+
     private addDetails = async (movie: Movie) => {
         const detailPage = await this.fetchHtml(movie.ourguideUrl.href);
     

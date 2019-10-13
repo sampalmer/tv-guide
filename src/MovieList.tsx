@@ -10,14 +10,15 @@ import Divider from "@material-ui/core/Divider";
 import { WithStyles } from "@material-ui/styles/withStyles";
 import ListItemAvatar from "@material-ui/core/ListItemAvatar";
 import { ListItemSecondaryAction } from "@material-ui/core";
+import LinearProgress from '@material-ui/core/LinearProgress';
 
 interface Props extends WithStyles<typeof styles> {
   region: string;
 };
 
 type State = {
-  isLoading: boolean;
-  movies: Movie[];
+  movies?: Movie[];
+  moviesLoaded: number;
 };
 
 const styles = (theme: Theme) => ({
@@ -37,28 +38,37 @@ class MovieList extends React.Component<Props, State> {
     super(props);
 
     this.state = {
-      isLoading: true,
-      movies: []
+      movies: undefined,
+      moviesLoaded: 0
     };
 
     this.abortController = new AbortController();
   }
 
   async componentDidMount() {
+    const movieRepository = new MovieRepository(this.props.region, this.abortController);
+
     let movies: Movie[];
     try {
-      movies = await new MovieRepository(this.props.region, this.abortController).fetchTodaysMovies();
+      movies = await movieRepository.fetchTodaysBaseMovies();
+      this.setState({
+        movies,
+        moviesLoaded: 0
+      });
+
+      const fetchMovieDetails = movies.map(async movie => {
+        await movieRepository.fetchAllDetails(movie);
+        this.setState(state => ({
+          moviesLoaded: state.moviesLoaded + 1
+        }))
+      });
+      await Promise.all(fetchMovieDetails);
     } catch (e) {
       if (e instanceof DOMException && e.name === "AbortError")
         return; // The op was aborted, which means we're unmounting, so we can safely ignore
       else
         throw e;
     }
-
-    this.setState({
-      isLoading: false,
-      movies
-    });
   }
 
   componentWillUnmount() {
@@ -70,8 +80,8 @@ class MovieList extends React.Component<Props, State> {
 
     return (
       <div className="movie-list">
-        {this.state.isLoading ? (
-          <>Loading movies...</>
+        {!this.state.movies || this.state.moviesLoaded < this.state.movies.length ? (
+          <LinearProgress variant={this.state.movies ? "determinate" : "indeterminate"} value={this.state.movies ? this.state.moviesLoaded / this.state.movies.length * 100 : undefined} />
         ) : (
             <List className={classes.root}>
               {this.state.movies.map((movie, index) => (
@@ -111,7 +121,7 @@ class MovieList extends React.Component<Props, State> {
                       {movie.googleRating && `Google: ${movie.googleRating}`}
                     </ListItemSecondaryAction>
                   </ListItem>
-                  {index < this.state.movies.length - 1 && (<Divider variant="inset" component="li" />)}
+                  {index < this.state.movies!.length - 1 && (<Divider variant="inset" component="li" />)}
                 </React.Fragment>
               ))}
             </List>
