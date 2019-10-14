@@ -5,13 +5,20 @@ import { Theme, withStyles } from "@material-ui/core/styles";
 import { WithStyles } from "@material-ui/styles/withStyles";
 import LinearProgress from '@material-ui/core/LinearProgress';
 import MUIDataTable, { MUIDataTableColumnOptions } from "mui-datatables";
-import { Moment } from "moment";
+import moment, { Moment } from "moment";
 import Typography from "@material-ui/core/Typography";
 import TextField from "@material-ui/core/TextField";
 import InputAdornment from "@material-ui/core/InputAdornment";
 import { testMovies } from "./TestMovies";
+import MomentUtils from '@date-io/moment';
+import {
+  MuiPickersUtilsProvider,
+  KeyboardDateTimePicker,
+} from '@material-ui/pickers';
+import Grid from "@material-ui/core/Grid";
 
 const testMode = true;
+const dateTimeFormat = "DD/MM/YYYY HH:mm";
 
 interface Props extends WithStyles<typeof styles> {
   region: string;
@@ -135,7 +142,33 @@ class MovieList extends React.Component<Props, State> {
                 label: "Start",
                 options: {
                   customBodyRender: (value: Moment) => <Typography noWrap={true}>{value.format("hh:mm A")}</Typography>,
-                }
+                  filterType: "custom",
+                  customFilterListRender: (value: string[]) => value[0] ? `Starts from ${moment(value[0]).format(dateTimeFormat)}` : false,
+                  filterOptions: {
+                    display: (filterList, onChange, index, column) =>
+                    <MuiPickersUtilsProvider utils={MomentUtils}>
+                      <Grid container justify="space-around">
+                        <KeyboardDateTimePicker
+                          minDate={this.state.movies!.map(m => m.start).sort((a, b) => a.isBefore(b) ? -1 : a.isSame(b) ? 0 : 1)[0]}
+                          maxDate={this.state.movies!.map(m => m.start).sort((a, b) => a.isBefore(b) ? 1 : a.isSame(b) ? 0 : -1)[0]}
+                          variant="inline"
+                          format={dateTimeFormat}
+                          fullWidth
+                          label="Start (min)"
+                          value={filterList[index][0] || null}
+                          onChange={event => {
+                            (filterList[index] as any)[0] = event ? event.toISOString() : "";
+                            onChange(filterList[index], index, column);
+                          }}
+                          KeyboardButtonProps={{
+                            'aria-label': 'change date & time',
+                          }}
+                        />
+                      </Grid>
+                    </MuiPickersUtilsProvider>,
+                    logic: (prop, filterValues) => (prop as unknown as Moment).isBefore(filterValues[0])
+                  }
+                } as MUIDataTableColumnOptions
               },
               {
                 name: "description",
