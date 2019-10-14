@@ -9,6 +9,9 @@ import { Moment } from "moment";
 import Typography from "@material-ui/core/Typography";
 import TextField from "@material-ui/core/TextField";
 import InputAdornment from "@material-ui/core/InputAdornment";
+import { testMovies } from "./TestMovies";
+
+const testMode = true;
 
 interface Props extends WithStyles<typeof styles> {
   region: string;
@@ -44,6 +47,15 @@ class MovieList extends React.Component<Props, State> {
   }
 
   async componentDidMount() {
+    if (testMode) {
+      this.setState({
+        movies: testMovies,
+        moviesLoaded: testMovies.length,
+      });
+
+      return;
+    }
+
     const movieRepository = new MovieRepository(this.props.region, this.abortController);
 
     let movies: Movie[];
@@ -144,7 +156,28 @@ class MovieList extends React.Component<Props, State> {
                 label: "Year",
                 options: {
                   display: "excluded",
-                }
+                  filterType: "custom",
+                  customFilterListRender: (value: string[]) => value[0] ? `Year: ${value[0]}+` : false,
+                  filterOptions: {
+                    display: (filterList, onChange, index, column) =>
+                      <TextField
+                        fullWidth
+                        label="Year (min)"
+                        inputProps={{
+                          min: 1850,
+                          max: new Date().getFullYear(),
+                          step: 5,
+                        }}
+                        value={filterList[index].toString() || ''}
+                        onChange={event => {
+                          (filterList[index] as any)[0] = event.target.value;
+                          onChange(filterList[index], index, column);
+                        }}
+                        type="number"
+                      />,
+                    logic: (prop, filterValues) => (prop as unknown as number) < parseFloat(filterValues[0])
+                  }
+                } as MUIDataTableColumnOptions
               },
               {
                 name: "genres",
