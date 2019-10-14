@@ -97,9 +97,14 @@ export class MovieRepository {
         // Year
         const tagsLine = detailPage.querySelector(".tvShow .ratingDesc > div:first-child")!.textContent!.trim();
         const tags = tagsLine.split(/,\s*/);
-        const yearTag = tags.filter(tag => /\d{4}/.test(tag))[0];
+        const yearPattern = /\d{4}/;
+        const yearTag = tags.filter(tag => yearPattern.test(tag))[0];
         if (yearTag)
             movie.year = parseInt(yearTag, 10);
+        
+        // Genres
+        const tagBlacklist = ["CC", "Repeat", "Premiere", "USA", "United Kingdom"];
+        movie.genres = tags.filter(tag => !yearPattern.test(tag) && !tagBlacklist.includes(tag));
     }
     
     private addRatings = async (movie: Movie) => {

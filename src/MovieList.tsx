@@ -102,7 +102,13 @@ class MovieList extends React.Component<Props, State> {
                 >
                   {movie.summary}
                 </Typography>
-                {` (${movie.channelName})`}
+                <Typography
+                  component="span"
+                  variant="body2"
+                  color="textSecondary"
+                  >
+                  {` (${movie.channelName})`}
+                </Typography>
               </>,
               ratings: <Typography noWrap={true}>
                 {movie.imdbRating && `IMDb: ${movie.imdbRating}/10`}
@@ -132,6 +138,21 @@ class MovieList extends React.Component<Props, State> {
                 options: {
                   filter: false
                 }
+              },
+              {
+                name: "year",
+                label: "Year",
+                options: {
+                  display: "excluded",
+                }
+              },
+              {
+                name: "genres",
+                label: "Genre",
+                options: {
+                  display: "excluded",
+                  filterType: "multiselect",
+                } as MUIDataTableColumnOptions
               },
               {
                 name: "imdbRating",
@@ -218,6 +239,7 @@ function formatMovieLine1(movie: Movie) {
 
   const tags = [
     movie.year,
+    movie.genres.join(", "),
     movie.contentRating,
     movie.duration.format("h[h] m[m]"),    
   ];

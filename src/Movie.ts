@@ -16,4 +16,6 @@ export type Movie = {
 
   /** Rating as a percentage (eg out of 100) */
   googleRating?: number;
+
+  genres: string[];
 };
