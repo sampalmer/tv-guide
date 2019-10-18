@@ -16,6 +16,8 @@ import {
   KeyboardDateTimePicker,
 } from '@material-ui/pickers';
 import Grid from "@material-ui/core/Grid";
+import Select from "@material-ui/core/Select";
+import { MenuItem, Checkbox, ListItemText, Input, InputLabel } from "@material-ui/core";
 
 const testMode = true;
 const dateTimeFormat = "DD/MM/YYYY HH:mm";
@@ -94,6 +96,7 @@ class MovieList extends React.Component<Props, State> {
 
   render() {
     const classes = this.props.classes;
+    const allGenres = this.state.movies && Array.from(new Set(this.state.movies.map(movie => movie.genres).flat()));
 
     return (
       <div className="movie-list">
@@ -166,7 +169,7 @@ class MovieList extends React.Component<Props, State> {
                         />
                       </Grid>
                     </MuiPickersUtilsProvider>,
-                    logic: (prop, filterValues) => (prop as unknown as Moment).isBefore(filterValues[0])
+                    logic: (prop, filterValues) => filterValues[0] && (prop as unknown as Moment).isBefore(filterValues[0])
                   }
                 } as MUIDataTableColumnOptions
               },
@@ -214,10 +217,40 @@ class MovieList extends React.Component<Props, State> {
               },
               {
                 name: "genres",
-                label: "Genre",
+                label: "Genres",
                 options: {
                   display: "excluded",
-                  filterType: "multiselect",
+                  filterType: "custom",
+                  customFilterListRender: (value: string[]) => value ? value.join(', ') : false,
+                  filterOptions: {
+                    display: (filterList, onChange, index, column) =>
+                      <>
+                        <InputLabel htmlFor={column.name}>{column.label}</InputLabel>
+                        <Select
+                          multiple
+                          fullWidth
+                          value={filterList[index] || []}
+                          renderValue={selected => (selected as string[]).join(', ')}
+                          name={column.name}
+                          onChange={event => {
+                            (filterList as any)[index] = event.target.value || [];
+                            onChange(filterList[index], index, column);
+                          }}
+                          input={<Input name={column.name} id={column.name} />}>
+                        >
+                          {allGenres!.map(genre => (
+                            <MenuItem key={genre} value={genre}>
+                              <Checkbox
+                                checked={filterList[index].indexOf(genre) > -1}
+                                value={genre}
+                              />
+                              <ListItemText primary={genre} />
+                            </MenuItem>
+                          ))}
+                        </Select>
+                      </>,
+                    logic: (prop, filterValues) => this.genreFilterLogic(filterValues, prop)
+                  }
                 } as MUIDataTableColumnOptions
               },
               {
@@ -295,6 +328,17 @@ class MovieList extends React.Component<Props, State> {
           )}
       </div>
     );
+  }
+
+  private genreFilterLogic(genreWhitelist: any[], genres: string): boolean {
+    if (!genreWhitelist || genreWhitelist.length === 0)
+      return false;
+
+    for (const whitelistedGenre of genreWhitelist)
+      if (genres.includes(whitelistedGenre))
+        return false;
+
+    return true;
   }
 }
 
