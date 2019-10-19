@@ -19,7 +19,7 @@ import Grid from "@material-ui/core/Grid";
 import Select from "@material-ui/core/Select";
 import { MenuItem, Checkbox, ListItemText, Input, InputLabel } from "@material-ui/core";
 
-const testMode = true;
+const testMode = false;
 const dateTimeFormat = "DD/MM/YYYY HH:mm";
 
 interface Props extends WithStyles<typeof styles> {
@@ -96,7 +96,7 @@ class MovieList extends React.Component<Props, State> {
 
   render() {
     const classes = this.props.classes;
-    const allGenres = this.state.movies && Array.from(new Set(this.state.movies.map(movie => movie.genres).flat()));
+    const allGenres = this.state.movies && Array.from(new Set(this.state.movies.map(movie => movie.genres).flat())).sort();
 
     return (
       <div className="movie-list">
