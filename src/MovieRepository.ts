@@ -103,7 +103,7 @@ export class MovieRepository {
             movie.year = parseInt(yearTag, 10);
         
         // Genres
-        const tagBlacklist = ["CC", "Repeat", "Premiere", "USA", "United States", "United Kingdom", ""];
+        const tagBlacklist = ["CC", "HD", "Repeat", "Premiere", "USA", "United States", "Greece", "United Kingdom", "UK", "Italy", "France", "Brazil", "South Korea", ""];
         movie.genres = tags.filter(tag => !yearPattern.test(tag) && !tagBlacklist.includes(tag));
     }
     
