@@ -181,8 +181,6 @@ export const testMovies: Movie[] =
       "contentRating": "PG",
       "year": 1974,
       "genres": [
-        "HD",
-        "United States",
         "Adventure"
       ],
       "imdbRating": 6.9,
