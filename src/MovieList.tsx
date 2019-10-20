@@ -4,7 +4,7 @@ import { MovieRepository } from "./MovieRepository";
 import { Theme, withStyles } from "@material-ui/core/styles";
 import { WithStyles } from "@material-ui/styles/withStyles";
 import LinearProgress from '@material-ui/core/LinearProgress';
-import MUIDataTable, { MUIDataTableColumnOptions } from "mui-datatables";
+import MUIDataTable, { MUIDataTableColumnOptions, MUIDataTableOptions } from "mui-datatables";
 import moment, { Moment } from "moment";
 import Typography from "@material-ui/core/Typography";
 import TextField from "@material-ui/core/TextField";
@@ -193,6 +193,7 @@ class MovieList extends React.Component<Props, State> {
                 options: {
                   display: "excluded",
                   filterType: "custom",
+                  filterList: ["1980"],
                   customFilterListRender: (value: string[]) => value[0] ? `Year: ${value[0]}+` : false,
                   filterOptions: {
                     display: (filterList, onChange, index, column) =>
@@ -221,7 +222,8 @@ class MovieList extends React.Component<Props, State> {
                 options: {
                   display: "excluded",
                   filterType: "custom",
-                  customFilterListRender: (value: string[]) => value ? value.join(', ') : false,
+                  filterList: allGenres!.filter(genre => genre !== "Horror"),
+                  customFilterListRender: (value: string[]) => formatGenreFilters(allGenres!, value),
                   filterOptions: {
                     display: (filterList, onChange, index, column) =>
                       <>
@@ -249,7 +251,7 @@ class MovieList extends React.Component<Props, State> {
                           ))}
                         </Select>
                       </>,
-                    logic: (prop, filterValues) => this.genreFilterLogic(filterValues, prop)
+                    logic: ((movieGenres: string[], genreWhitelist: string[]) => movieGenres.some(movieGenre => !genreWhitelist.includes(movieGenre))) as any,
                   }
                 } as MUIDataTableColumnOptions
               },
@@ -259,6 +261,7 @@ class MovieList extends React.Component<Props, State> {
                 options: {
                   display: "excluded",
                   filterType: "custom",
+                  filterList: ["6.5"],
                   customFilterListRender: (value: string[]) => value[0] ? `IMDb: ${value[0]}+` : false,
                   filterOptions: {
                     display: (filterList, onChange, index, column) =>
@@ -290,6 +293,7 @@ class MovieList extends React.Component<Props, State> {
                 options: {
                   display: "excluded",
                   filterType: "custom",
+                  filterList: ["85"],
                   customFilterListRender: (value: string[]) => value[0] ? `Google: ${value[0]}%+` : false,
                   filterOptions: {
                     display: (filterList, onChange, index, column) =>
@@ -329,17 +333,6 @@ class MovieList extends React.Component<Props, State> {
       </div>
     );
   }
-
-  private genreFilterLogic(genreWhitelist: any[], genres: string): boolean {
-    if (!genreWhitelist || genreWhitelist.length === 0)
-      return false;
-
-    for (const whitelistedGenre of genreWhitelist)
-      if (genres.includes(whitelistedGenre))
-        return false;
-
-    return true;
-  }
 }
 
 export default withStyles(styles)(MovieList);
@@ -360,4 +353,18 @@ function formatMovieLine1(movie: Movie) {
     .join(' ');
 
   return result;
+}
+
+function formatGenreFilters(allGenres: string[], value: string | string[]) {
+  // Sometimes MUI Datatables provides a string value instead of an array of string. No idea why.
+  if (!(value instanceof Array))
+    return value;
+  
+  const notAllGenres = value.length !== allGenres.length && allGenres.some(genre => !value.includes(genre));
+  if (notAllGenres) {
+    const result = value.join(', ');
+    return result;
+  }
+
+  return false;
 }
