@@ -4,7 +4,7 @@ import { MovieRepository } from "./MovieRepository";
 import { Theme, withStyles } from "@material-ui/core/styles";
 import { WithStyles } from "@material-ui/styles/withStyles";
 import LinearProgress from '@material-ui/core/LinearProgress';
-import MUIDataTable, { MUIDataTableColumnOptions, MUIDataTableOptions } from "mui-datatables";
+import MUIDataTable, { MUIDataTableColumnOptions } from "mui-datatables";
 import moment, { Moment } from "moment";
 import Typography from "@material-ui/core/Typography";
 import TextField from "@material-ui/core/TextField";
@@ -19,7 +19,7 @@ import Grid from "@material-ui/core/Grid";
 import Select from "@material-ui/core/Select";
 import { MenuItem, Checkbox, ListItemText, Input, InputLabel } from "@material-ui/core";
 
-const testMode = true;
+const testMode = false;
 const dateTimeFormat = "DD/MM/YYYY HH:mm";
 
 interface Props extends WithStyles<typeof styles> {
