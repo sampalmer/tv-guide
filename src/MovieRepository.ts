@@ -108,22 +108,55 @@ export class MovieRepository {
     }
     
     private addRatings = async (movie: Movie) => {
-        const baseSearchQuery = `${movie.name} Movie`;
-        
-        let searchQueries: string[];
+        const movieNames = [
+            // First try the movie name as provided by OurGuide
+            movie.name,
+        ];
+        if (movie.channelId === "7MATE" && movie.name.length === 36) {
+            // OurGuide truncates 7mate movies to 36 characters.
+            // Google doesn't pick up the movie if we use a truncated word in the title, so we'll remove the last word entirely.
+            const lastWordIndex = movie.name.lastIndexOf(" ");
+            if (lastWordIndex > -1) {
+                const newName = movie.name.substring(0, lastWordIndex);
+                movieNames.push(newName);
+            }
+        }
+
+        const movieSuffixes = [
+            // First try with the "Movie" suffix so we don't end up getting a non-movie result
+            "Movie",
+
+            // But if that doesn't work then maybe the movie is part of a series (eg a trilogy), in which case the "Movie" suffix picks up the entire series rather than the first release, so we'll try without the suffix
+            null,
+        ];
+
+        let movieYears: (number | null)[];
         if (movie.year) {
             // Sometimes a movie is released in different years depending on the country.
             // So the year that Google uses might be off by one compared to OurGuide.
             // For example, the movie Agora (2009)
-            searchQueries = [
-                `${baseSearchQuery} ${movie.year}`,
-                `${baseSearchQuery} ${movie.year - 1}`,
-                `${baseSearchQuery} ${movie.year + 1}`,
+            movieYears = [
+                movie.year,
+                movie.year - 1,
+                movie.year + 1,
+                movie.year - 2,
+                movie.year + 2,
             ]
         } else {
-            searchQueries = [baseSearchQuery];
+            movieYears = [null];
         }
 
+        const searchQueries: string[] = [];
+        for (const year of movieYears)
+            for (const suffix of movieSuffixes)
+                for (const name of movieNames) {
+                    const parts = [name, suffix, year];
+                    const searchQuery = parts
+                        .filter(part => part)
+                        .join(" ");
+                    searchQueries.push(searchQuery);
+                }
+        
         let knowledgePanel: Element | null = null;
         for (const searchQuery of searchQueries) {
             const googleSearchResult = await this.googleSearch(searchQuery);
