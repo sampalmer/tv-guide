@@ -19,7 +19,7 @@ import Grid from "@material-ui/core/Grid";
 import Select from "@material-ui/core/Select";
 import { MenuItem, Checkbox, ListItemText, Input, InputLabel } from "@material-ui/core";
 
-const testMode = false;
+const testMode = true;
 const dateTimeFormat = "DD/MM/YYYY HH:mm";
 
 interface Props extends WithStyles<typeof styles> {
@@ -327,6 +327,14 @@ class MovieList extends React.Component<Props, State> {
               download: false,
               sort: false,
               search: false,
+              customFooter: rowcount =>
+              <Grid
+                container
+                alignItems="center"
+                justify="center"
+              >
+                {`${rowcount} movies`}
+              </Grid>,
             }}
           />
           )}
