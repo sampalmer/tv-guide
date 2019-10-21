@@ -141,6 +141,7 @@ export class MovieRepository {
                 movie.year + 1,
                 movie.year - 2,
                 movie.year + 2,
+                null, // Google doesn't know the year of some movies, such as Nightmare Tenant
             ]
         } else {
             movieYears = [null];
