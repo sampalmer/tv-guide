@@ -158,7 +158,7 @@ export class MovieRepository {
                     searchQueries.push(searchQuery);
                 }
         
-        let knowledgePanel: Element | null = null;
+        let knowledgePanel: KnowledgePanel | null = null;
         for (const searchQuery of searchQueries) {
             const googleSearchResult = await this.googleSearch(searchQuery);
 
@@ -166,8 +166,18 @@ export class MovieRepository {
             const possibleKnowledgePanel = googleSearchResult.querySelector(".knowledge-panel, .kp-wholepage");
 
             if (possibleKnowledgePanel) {
-                knowledgePanel = possibleKnowledgePanel;
-                break;
+                const ratingContainers = Array.from(possibleKnowledgePanel.querySelectorAll(".NY3LVe"));
+                const googleRatingElement = possibleKnowledgePanel.querySelector(".Vrkhme");
+
+                // Sometimes a search finds a knowledge panel that's not the movie type: https://www.google.com/search?q=descendants+2+movie
+                if (ratingContainers.length > 0 || googleRatingElement) {
+                    knowledgePanel = {
+                        ownerDocument: possibleKnowledgePanel.ownerDocument!,
+                        ratingContainers,
+                        googleRatingElement,
+                    };
+                    break;
+                }
             } else {
                 console.warn(`Couldn't find Google knowledge panel for query "${searchQuery}"`, {
                     movie,
@@ -180,26 +190,25 @@ export class MovieRepository {
         }
         
         if (knowledgePanel) {
-            const ratingContainers = Array.from(knowledgePanel.querySelectorAll(".NY3LVe"));
-
-            const imdbRatingContainer = ratingContainers.filter(c => c.querySelector(".wDgjf")!.textContent === "IMDb")[0];
-            if (imdbRatingContainer) {
-                const possibleRating = imdbRatingContainer.querySelector(".IZACzd")!.textContent;
-                
-                if (possibleRating) {
-                    const matches = /(\d(?:\.\d)?)\/10/.exec(possibleRating);
-                    if (matches) {
-                        const ratingText = matches[1];
-                        const rating = parseFloat(ratingText);
-                        if (!isNaN(rating))
-                            movie.imdbRating = rating;
+            if (knowledgePanel.ratingContainers.length > 0) {
+                const imdbRatingContainer = knowledgePanel.ratingContainers.filter(c => c.querySelector(".wDgjf")!.textContent === "IMDb")[0];
+                if (imdbRatingContainer) {
+                    const possibleRating = imdbRatingContainer.querySelector(".IZACzd")!.textContent;
+                    
+                    if (possibleRating) {
+                        const matches = /(\d(?:\.\d)?)\/10/.exec(possibleRating);
+                        if (matches) {
+                            const ratingText = matches[1];
+                            const rating = parseFloat(ratingText);
+                            if (!isNaN(rating))
+                                movie.imdbRating = rating;
+                        }
                     }
                 }
             }
-        
-            const googleRatingElement = knowledgePanel.querySelector(".Vrkhme");
-            if (googleRatingElement) {
-                const childNodes = Array.from(googleRatingElement!.childNodes);
+
+            if (knowledgePanel.googleRatingElement) {
+                const childNodes = Array.from(knowledgePanel.googleRatingElement!.childNodes);
                 const possibleRating = childNodes.filter(node => node.nodeType === Node.TEXT_NODE)[0].textContent;
 
                 if (possibleRating) {
@@ -237,4 +246,10 @@ export class MovieRepository {
         const googleSearchResult = await this.fetchHtml(googleSearchUrl);
         return googleSearchResult;
     }
+}
+
+interface KnowledgePanel {
+    ownerDocument: Document;
+    ratingContainers: Element[];
+    googleRatingElement: Element | null;
 }
